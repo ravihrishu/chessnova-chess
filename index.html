@@ -1037,8 +1037,8 @@
             Found in: Supabase Dashboard -> Project Settings -> API
             WARNING: NEVER paste your service_role / sb_secret_ key here!
       =================================================================== */
-      const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-      const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+      const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+      const SUPABASE_ANON_KEY = '...';
 
       let sb = null;
       let USE_SUPABASE = false;
@@ -1047,7 +1047,7 @@
       (function initSupabase() {
         const url = String(SUPABASE_URL || '').trim();
         const key = String(SUPABASE_ANON_KEY || '').trim();
-        if (!url || !key || url.includes('YOUR_SUPABASE_URL') || key.includes('YOUR_SUPABASE_ANON_KEY')) {
+        if (!url || !key || url.includes('https://YOUR_PROJECT_ID.supabase.co') || key.includes('...')) {
           return;
         }
         if (key.startsWith('sb_secret_')) {
