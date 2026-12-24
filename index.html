@@ -1037,8 +1037,7 @@
             Found in: Supabase Dashboard -> Project Settings -> API
             WARNING: NEVER paste your service_role / sb_secret_ key here!
       =================================================================== */
-      const SUPABASE_URL = 'https://pexgnbojejzqkjnjmcpx
-.supabase.co';
+      const SUPABASE_URL = 'https://pexgnbojejzqkjnjmcpx.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_q3f-YairJdn--KowgL18mw_QnLiydAX';
 
       let sb = null;
@@ -1046,10 +1045,12 @@
       let supabaseConfigError = '';
 
       (function initSupabase() {
-        const url = String(SUPABASE_URL || '').trim();
+        const url = String(SUPABASE_URL || '').trim().replace(/\/+$/, '');
         const key = String(SUPABASE_ANON_KEY || '').trim();
-        if (!url || !key || url.includes('https://pexgnbojejzqkjnjmcpx
-.supabase.co') || key.includes('sb_publishable_q3f-YairJdn--KowgL18mw_QnLiydAX';)) {
+        // Build placeholder checks dynamically so Find-and-Replace on the two constants above cannot break this guard
+        const isPlaceholderUrl = !url || new RegExp('^YOUR_SUPABASE' + '_URL$|YOUR_PROJECT_ID', 'i').test(url);
+        const isPlaceholderKey = !key || new RegExp('^YOUR_SUPABASE' + '_ANON_KEY$|^\\.\\.\\.$', 'i').test(key);
+        if (isPlaceholderUrl || isPlaceholderKey) {
           return;
         }
         if (key.startsWith('sb_secret_')) {
@@ -1072,7 +1073,7 @@
           return;
         }
         if (!/^https:\/\//i.test(url)) {
-          supabaseConfigError = 'SUPABASE_URL must start with https://';
+          supabaseConfigError = 'SUPABASE_URL must start with https:// (example: https://yourprojectid.supabase.co)';
           return;
         }
         try {
@@ -2314,13 +2315,15 @@
 
           if (USE_SUPABASE) {
             if (gameMode === 'room' && activeRoomCode) {
+              const cw = clockMs.w === null || clockMs.w === undefined ? null : Math.max(0, Math.round(clockMs.w));
+              const cb = clockMs.b === null || clockMs.b === undefined ? null : Math.max(0, Math.round(clockMs.b));
               const resp = await sbRpc('cn_room_finish', {
                 p_token: sbToken,
                 p_code: activeRoomCode,
                 p_winner: res.winner,
                 p_reason: res.reason,
-                p_clock_w: clockMs.w,
-                p_clock_b: clockMs.b
+                p_clock_w: cw,
+                p_clock_b: cb
               });
               if (resp.ok && resp.user) setSbUser(resp.user);
             } else {
@@ -2423,21 +2426,24 @@
         lastMove = { from: res.from, to: res.to };
         evalCp = Engine.eval(game);
 
+        let moveSyncPromise = null;
         if (gameMode === 'room' && activeRoomCode) {
           roomDrawOfferFrom = null;
           const pgnNow = game.pgn();
           const fenNow = game.fen();
           const cntNow = game.history().length;
+          const cw = clockMs.w === null || clockMs.w === undefined ? null : Math.max(0, Math.round(clockMs.w));
+          const cb = clockMs.b === null || clockMs.b === undefined ? null : Math.max(0, Math.round(clockMs.b));
           if (USE_SUPABASE) {
             const codeSnap = activeRoomCode;
-            sbRpc('cn_room_move', {
+            moveSyncPromise = sbRpc('cn_room_move', {
               p_token: sbToken,
               p_code: codeSnap,
               p_pgn: pgnNow,
               p_fen: fenNow,
               p_moves_count: cntNow,
-              p_clock_w: clockMs.w,
-              p_clock_b: clockMs.b
+              p_clock_w: cw,
+              p_clock_b: cb
             }).then(resp => {
               if (resp.ok && resp.room) {
                 roomLastSyncSig = roomSignature(normSbRoom(resp.room));
@@ -2451,7 +2457,7 @@
           } else {
             pushLocalRoomState({
               pgn: pgnNow, fen: fenNow, movesCount: cntNow,
-              clockMs: { w: clockMs.w, b: clockMs.b }, drawOfferFrom: null
+              clockMs: { w: cw, b: cb }, drawOfferFrom: null
             });
           }
         }
@@ -2463,7 +2469,12 @@
           else if (game.in_threefold_repetition()) reason = 'Threefold Repetition';
           else if (game.insufficient_material()) reason = 'Insufficient Material';
           else if (game.in_draw()) reason = '50-Move Rule';
-          finishGame({ winner, reason });
+          // Wait for the final move to save before closing the room on Supabase
+          if (moveSyncPromise) {
+            moveSyncPromise.finally(() => finishGame({ winner, reason }));
+          } else {
+            finishGame({ winner, reason });
+          }
           return true;
         }
 
