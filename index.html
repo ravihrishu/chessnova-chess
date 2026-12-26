@@ -1134,11 +1134,11 @@
       ];
 
       const DIFFICULTIES = [
-        { id: 'beginner', label: 'Beginner', depth: 1, noise: 220, topN: 6, q: false, elo: 800 },
-        { id: 'easy',     label: 'Easy',     depth: 1, noise: 85,  topN: 3, q: false, elo: 1000 },
-        { id: 'medium',   label: 'Medium',   depth: 2, noise: 28,  topN: 2, q: false, elo: 1200 },
-        { id: 'hard',     label: 'Hard',     depth: 2, noise: 6,   topN: 1, q: true,  elo: 1500 },
-        { id: 'expert',   label: 'Expert',   depth: 3, noise: 0,   topN: 1, q: true,  elo: 1850 }
+        { id: 'beginner', label: 'Beginner', depth: 1, noise: 110, topN: 4, q: false, elo: 800 },
+        { id: 'easy',     label: 'Easy',     depth: 2, noise: 45,  topN: 3, q: false, elo: 1000 },
+        { id: 'medium',   label: 'Medium',   depth: 2, noise: 12,  topN: 2, q: true,  elo: 1200 },
+        { id: 'hard',     label: 'Hard',     depth: 3, noise: 3,   topN: 1, q: true,  elo: 1500 },
+        { id: 'expert',   label: 'Expert',   depth: 4, noise: 0,   topN: 1, q: true,  elo: 1850 }
       ];
 
       const AVATAR_COLORS = ['#568c22', '#2e684e', '#8c6b2d', '#4f6f8f', '#8c4b4b', '#5d4d7a'];
@@ -1239,42 +1239,81 @@
       /* ===================================================================
          4. BUILT-IN ALPHA-BETA CHESS ENGINE (5 LEVELS + QUIESCENCE)
       =================================================================== */
-      const MAT = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+      const MAT = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 20000 };
       const PST = {
-        p: [0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
-        n: [-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
-        b: [-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
-        r: [0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+        p: [0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,28,28,10,5,5,0,0,0,24,24,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+        n: [-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,22,22,15,5,-30,-30,0,15,22,22,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+        b: [-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,8,10,10,8,0,-10,-10,5,8,12,12,8,5,-10,-10,0,10,12,12,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+        r: [0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,8,8,0,0,0],
         q: [-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
-        k: [-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]
+        k: [-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,35,10,0,0,10,35,20]
       };
-      const BOOK = { '': ['e4','d4','c4','Nf3'], 'e4': ['e5','c5','e6','c6'], 'd4': ['d5','Nf6'], 'e4 e5': ['Nf3'], 'e4 e5 Nf3': ['Nc6'], 'e4 e5 Nf3 Nc6': ['Bc4','Bb5'] };
+      const BOOK = {
+        '': ['e4','d4','c4','Nf3'],
+        'e4': ['e5','c5','e6','c6'],
+        'd4': ['d5','Nf6','e6'],
+        'c4': ['e5','Nf6','c5'],
+        'Nf3': ['d5','Nf6','c5'],
+        'e4 e5': ['Nf3'],
+        'e4 e5 Nf3': ['Nc6','Nf6'],
+        'e4 e5 Nf3 Nc6': ['Bc4','Bb5','d4'],
+        'e4 e5 Nf3 Nc6 Bc4': ['Bc5','Nf6'],
+        'e4 e5 Nf3 Nc6 Bb5': ['a6','Nf6'],
+        'e4 c5': ['Nf3'],
+        'e4 c5 Nf3': ['d6','Nc6','e6'],
+        'e4 c5 Nf3 d6': ['d4'],
+        'e4 c5 Nf3 Nc6': ['d4','Bb5'],
+        'e4 e6': ['d4'],
+        'e4 e6 d4': ['d5'],
+        'e4 c6': ['d4'],
+        'e4 c6 d4': ['d5'],
+        'd4 d5': ['c4','Nf3','Bf4'],
+        'd4 d5 c4': ['e6','c6','dxc4'],
+        'd4 Nf6': ['c4','Nf3','Bf4'],
+        'd4 Nf6 c4': ['e6','g6']
+      };
 
       const Engine = {
         eval(g) {
           if (g.in_checkmate()) return g.turn() === 'w' ? -99999 : 99999;
-          if (g.in_draw()) return 0;
-          let s = 0; const b = g.board();
+          if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) return 0;
+          let s = 0, wb = 0, bb = 0, matTotal = 0;
+          const b = g.board();
           for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
             const p = b[r][c]; if (!p) continue;
             const idx = p.color === 'w' ? r * 8 + c : (7 - r) * 8 + c;
+            if (p.type === 'b') { if (p.color === 'w') wb++; else bb++; }
+            if (p.type !== 'k' && p.type !== 'p') matTotal += MAT[p.type];
             s += (p.color === 'w' ? 1 : -1) * (MAT[p.type] + PST[p.type][idx]);
           }
+          // Bishop pair bonus
+          if (wb >= 2) s += 30;
+          if (bb >= 2) s -= 30;
+          // Mild endgame centralization incentive for kings when material is low
+          if (matTotal < 2600 && g.in_check()) s += g.turn() === 'w' ? -18 : 18;
           return s;
         },
         order(moves) {
-          return moves.sort((a, b) =>
-            ((b.captured ? MAT[b.captured] * 10 - MAT[b.piece] : 0) + (b.promotion ? 800 : 0)) -
-            ((a.captured ? MAT[a.captured] * 10 - MAT[a.piece] : 0) + (a.promotion ? 800 : 0))
-          );
+          return moves.sort((a, b) => {
+            const scoreA = (a.captured ? MAT[a.captured] * 10 - MAT[a.piece] : 0) +
+              (a.promotion ? 850 : 0) +
+              ((a.flags && (a.flags.includes('k') || a.flags.includes('q'))) ? 60 : 0) +
+              ((a.san && a.san.includes('+')) ? 45 : 0);
+            const scoreB = (b.captured ? MAT[b.captured] * 10 - MAT[b.piece] : 0) +
+              (b.promotion ? 850 : 0) +
+              ((b.flags && (b.flags.includes('k') || b.flags.includes('q'))) ? 60 : 0) +
+              ((b.san && b.san.includes('+')) ? 45 : 0);
+            return scoreB - scoreA;
+          });
         },
-        quiesce(g, a, b, col) {
+        quiesce(g, a, b, col, ply = 0) {
           const stand = col * this.eval(g);
           if (stand >= b) return b;
           if (a < stand) a = stand;
-          const caps = this.order(g.moves({ verbose: true }).filter(m => m.captured));
+          if (ply >= 3) return a;
+          const caps = this.order(g.moves({ verbose: true }).filter(m => m.captured || m.promotion));
           for (let i = 0; i < caps.length; i++) {
-            g.move(caps[i]); const s = -this.quiesce(g, -b, -a, -col); g.undo();
+            g.move(caps[i]); const s = -this.quiesce(g, -b, -a, -col, ply + 1); g.undo();
             if (s >= b) return b;
             if (s > a) a = s;
           }
@@ -1282,7 +1321,7 @@
         },
         negamax(g, depth, a, b, col, useQ) {
           if (g.game_over()) return col * this.eval(g);
-          if (depth === 0) return useQ ? this.quiesce(g, a, b, col) : col * this.eval(g);
+          if (depth === 0) return useQ ? this.quiesce(g, a, b, col, 0) : col * this.eval(g);
           const moves = this.order(g.moves({ verbose: true }));
           let best = -Infinity;
           for (let i = 0; i < moves.length; i++) {
@@ -1565,9 +1604,7 @@
       }
 
       function syncPillHTML() {
-        return USE_SUPABASE
-          ? `<span class="sync-pill cloud"><span class="sync-dot"></span>Cloud: Supabase</span>`
-          : `<span class="sync-pill local"><span class="sync-dot"></span>Local Mode</span>`;
+        return USE_SUPABASE ? '' : `<span class="sync-pill local"><span class="sync-dot"></span>Local Mode</span>`;
       }
 
       // Fixed +8 (win, capped at 2800) / -8 (loss, floored at 100) vs Computer
@@ -2723,8 +2760,7 @@
               </div>
               ${formBody}
               <div class="auth-footer">
-                ${syncPillHTML()}
-                ${USE_SUPABASE ? '<span>Accounts & ratings synced across devices via Supabase.</span>' : ''}
+                ${USE_SUPABASE ? '' : syncPillHTML()}
               </div>
             </div>
           </div>`;
@@ -2968,7 +3004,7 @@
               </button>`).join('')}
           </nav>
           <div class="sb-footer">
-            <div class="sb-mode-row">${syncPillHTML()}</div>
+            ${USE_SUPABASE ? '' : `<div class="sb-mode-row">${syncPillHTML()}</div>`}
             <div class="sb-foot-row">
               <button class="sb-ctrl-btn" id="sb-theme-btn">${prefs.theme === 'dark' ? 'Light' : 'Dark'}</button>
               <button class="sb-ctrl-btn ${prefs.soundOn ? 'sound-on' : ''}" id="sb-snd-btn">${prefs.soundOn ? 'Sound' : 'Muted'}</button>
@@ -3108,9 +3144,6 @@
             <input class="input" id="local-opp-inp" value="${esc(localOppName)}" placeholder="Player 2" />
           `}
           <button class="start-cta" id="btn-start-game">Start Game</button>
-          <p class="soft" style="font-size:11.5px;margin-top:12px;line-height:1.45;">
-            vs Computer: <strong>+8 ELO</strong> win (up to 2800) · <strong>−8 ELO</strong> loss (down to 100).
-          </p>
         ` : `
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div>
@@ -3451,8 +3484,8 @@
               `}
               <p class="soft" style="font-size:11.5px;margin-top:10px;">
                 ${USE_SUPABASE
-                  ? 'Powered by Supabase Realtime — friends can join from any phone or computer over the internet.'
-                  : 'Currently in Local Mode (tabs/windows on this browser only). Add your Supabase keys to play across different phones and laptops.'}
+                  ? 'Real-time sync enabled — friends can join from any phone or computer over the internet.'
+                  : 'Currently in Local Mode (tabs/windows on this browser only).'}
               </p>
             </div>
 
@@ -4256,7 +4289,7 @@
             <div class="page-head">
               <div>
                 <h1 class="serif" style="font-size:28px;">${USE_SUPABASE ? 'Global Leaderboard' : 'Leaderboard'}</h1>
-                <p class="muted" style="font-size:13.5px;">${USE_SUPABASE ? 'Live rankings pulled from Supabase across all players and devices.' : 'Rankings computed from accounts stored in this browser.'}</p>
+                <p class="muted" style="font-size:13.5px;">${USE_SUPABASE ? 'Live rankings across all players and devices.' : 'Rankings computed from accounts stored in this browser.'}</p>
               </div>
               <div class="filter-row">
                 ${['rapid', 'blitz', 'bullet'].map(c => `<button class="btn btn-sm ${lbCat === c ? 'btn-primary' : ''}" data-lbcat="${c}" style="text-transform:capitalize;">${c}</button>`).join('')}
@@ -4470,7 +4503,7 @@
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                 <div>
                   <h3 class="serif" style="font-size:19px;color:var(--danger);">Delete Account</h3>
-                  <p class="soft" style="font-size:12.5px;margin-top:2px;">Permanently remove <strong>@${esc(u.username)}</strong>, its ratings, history, friend links, and rooms${USE_SUPABASE ? ' from Supabase' : ' from this browser'}.</p>
+                  <p class="soft" style="font-size:12.5px;margin-top:2px;">Permanently remove <strong>@${esc(u.username)}</strong>, its ratings, history, friend links, and rooms${USE_SUPABASE ? ' from the server' : ' from this browser'}.</p>
                 </div>
                 <button class="btn btn-danger btn-sm" id="btn-del-acct">Delete Account</button>
               </div>
@@ -4501,7 +4534,7 @@
           openModal(`
             <h3 class="serif" style="margin-bottom:8px;color:var(--danger);">Delete @${esc(u.username)}?</h3>
             <p class="muted" style="font-size:13px;line-height:1.45;margin-bottom:16px;">
-              This will permanently remove your account, ratings, match history, friend links, and rooms${USE_SUPABASE ? ' from Supabase' : ' stored in this browser'}. This cannot be undone.
+              This will permanently remove your account, ratings, match history, friend links, and rooms${USE_SUPABASE ? ' from the server' : ' stored in this browser'}. This cannot be undone.
             </p>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button class="btn" id="da-no">Cancel</button>
